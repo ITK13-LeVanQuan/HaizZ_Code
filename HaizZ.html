@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodePlay Studio — Chạy Code Trực Tiếp</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; padding: 0; }
+    .code-textarea {
+      tab-size: 2;
+      -moz-tab-size: 2;
+      resize: none;
+      outline: none;
+      caret-color: #38bdf8;
+    }
+    .code-textarea::-webkit-scrollbar,
+    .custom-scroll::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .code-textarea::-webkit-scrollbar-thumb,
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+    .code-textarea::-webkit-scrollbar-track,
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .gutter-col {
+      cursor: col-resize;
+      transition: background-color 0.15s;
+    }
+    .gutter-row {
+      cursor: row-resize;
+      transition: background-color 0.15s;
+    }
+    .gutter-col:hover, .gutter-row:hover, .gutter-active {
+      background-color: #38bdf8 !important;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans flex flex-col h-screen overflow-hidden select-none">
+
+  <!-- Top Header / Toolbar -->
+  <header class="shrink-0 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 flex flex-wrap items-center justify-between gap-2 z-20">
+    <!-- Brand + Language Selector -->
+    <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+      <div class="flex items-center gap-2 pr-2 border-r border-slate-200 dark:border-slate-800">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-sm">
+          <i data-lucide="terminal" class="w-4 h-4"></i>
+        </div>
+        <div class="leading-tight hidden sm:block">
+          <div class="font-bold text-sm tracking-tight">CodePlay</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">Live Sandbox</div>
+        </div>
+      </div>
+
+      <!-- Language Tabs -->
+      <div id="lang-tabs" class="flex items-center bg-slate-100 dark:bg-slate-800/80 p-1 rounded-lg gap-0.5 overflow-x-auto max-w-full">
+        <button data-lang="html" class="lang-btn px-2.5 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition-all whitespace-nowrap">
+          <span class="w-2 h-2 rounded-full bg-orange-500"></span> HTML/CSS/JS
+        </button>
+        <button data-lang="cpp" class="lang-btn px-2.5 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition-all whitespace-nowrap">
+          <span class="w-2 h-2 rounded-full bg-blue-500"></span> C++
+        </button>
+        <button data-lang="c" class="lang-btn px-2.5 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition-all whitespace-nowrap">
+          <span class="w-2 h-2 rounded-full bg-cyan-500"></span> C
+        </button>
+        <button data-lang="python" class="lang-btn px-2.5 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition-all whitespace-nowrap">
+          <span class="w-2 h-2 rounded-full bg-yellow-400"></span> Python
+        </button>
+        <button data-lang="javascript" class="lang-btn px-2.5 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition-all whitespace-nowrap">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span> JavaScript
+        </button>
+      </div>
+    </div>
+
+    <!-- Action Controls -->
+    <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+      <!-- Example Picker -->
+      <select id="example-select" title="Chọn code mẫu" class="text-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-700 dark:text-slate-200 outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer max-w-[150px] sm:max-w-[200px]">
+      </select>
+
+      <!-- Auto-run toggle (HTML mode) -->
+      <label id="autorun-wrap" class="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-lg cursor-pointer select-none">
+        <input id="autorun-toggle" type="checkbox" checked class="accent-sky-500 w-3.5 h-3.5 rounded cursor-pointer" />
+        <span class="hidden md:inline">Tự động chạy</span>
+        <span class="md:hidden">Auto</span>
+      </label>
+
+      <!-- Run Button -->
+      <button id="run-btn" class="px-3.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 active:bg-sky-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer">
+        <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+        <span>Chạy</span>
+        <kbd class="hidden lg:inline-block text-[10px] bg-sky-600/80 px-1.5 py-0.5 rounded font-mono">Ctrl+↵</kbd>
+      </button>
+
+      <!-- Utility Buttons -->
+      <div class="flex items-center gap-1 border-l border-slate-200 dark:border-slate-800 pl-1.5">
+        <button id="copy-btn" title="Sao chép code" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-colors cursor-pointer">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+        </button>
+        <button id="download-btn" title="Tải file về máy" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-colors cursor-pointer">
+          <i data-lucide="download" class="w-4 h-4"></i>
+        </button>
+        <button id="reset-btn" title="Khôi phục code mẫu" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-colors cursor-pointer">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        </button>
+        <button id="layout-btn" title="Đổi hướng chia màn hình" class="hidden md:flex p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-colors cursor-pointer">
+          <i data-lucide="columns-2" class="w-4 h-4"></i>
+        </button>
+        <button id="theme-btn" title="Đổi giao diện Sáng/Tối" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-colors cursor-pointer">
+          <i data-lucide="sun" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="moon" class="w-4 h-4 hidden dark:inline"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main id="workspace" class="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden relative">
+
+    <!-- LEFT / TOP: Editor Pane -->
+    <section id="editor-pane" class="flex flex-col min-h-0 min-w-0 bg-white dark:bg-slate-950" style="flex: 1 1 50%;">
+      <!-- Editor Sub-header -->
+      <div class="shrink-0 h-10 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 px-3 flex items-center justify-between gap-2">
+        <!-- Web Sub-tabs (HTML / CSS / JS) -->
+        <div id="web-subtabs" class="flex items-center gap-1">
+          <button data-sub="html" class="web-sub-btn px-2.5 py-1 rounded text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer">
+            <span class="w-2 h-2 rounded-full bg-orange-500"></span> index.html
+          </button>
+          <button data-sub="css" class="web-sub-btn px-2.5 py-1 rounded text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer">
+            <span class="w-2 h-2 rounded-full bg-sky-400"></span> style.css
+          </button>
+          <button data-sub="js" class="web-sub-btn px-2.5 py-1 rounded text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span> script.js
+          </button>
+        </div>
+
+        <!-- Single-file label (C++ / C / Python / JS) -->
+        <div id="single-file-label" class="hidden items-center gap-2 text-xs font-mono text-slate-600 dark:text-slate-300">
+          <i data-lucide="file-code-2" class="w-3.5 h-3.5 text-sky-500"></i>
+          <span id="filename-text">main.cpp</span>
+        </div>
+
+        <!-- Font size controls -->
+        <div class="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
+          <button id="font-dec" title="Giảm cỡ chữ" class="px-1.5 py-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer">A-</button>
+          <span id="font-size-label" class="w-7 text-center font-mono text-[11px]">14</span>
+          <button id="font-inc" title="Tăng cỡ chữ" class="px-1.5 py-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer">A+</button>
+        </div>
+      </div>
+
+      <!-- Code Editor Body with Line Numbers -->
+      <div class="flex-1 flex min-h-0 relative overflow-hidden bg-white dark:bg-[#0d1117]">
+        <div id="line-numbers" class="shrink-0 w-11 py-3 pr-2 text-right font-mono text-slate-400 dark:text-slate-600 bg-slate-50/70 dark:bg-[#0d1117] border-r border-slate-200/70 dark:border-slate-800/80 overflow-hidden select-none leading-6 whitespace-pre" style="font-size: 14px;">1</div>
+        <textarea id="code-editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"
+          class="code-textarea flex-1 w-full h-full p-3 bg-transparent text-slate-800 dark:text-slate-100 font-mono leading-6 select-text overflow-auto whitespace-pre"
+          style="font-size: 14px;"
+          placeholder="Nhập code của bạn tại đây..."></textarea>
+      </div>
+
+      <!-- Stdin Panel (for C++, C, Python) -->
+      <div id="stdin-panel" class="hidden shrink-0 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90">
+        <div class="px-3 py-1.5 flex items-center justify-between border-b border-slate-200/60 dark:border-slate-800/60">
+          <div class="flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+            <i data-lucide="keyboard" class="w-3.5 h-3.5 text-sky-500"></i>
+            <span>Dữ liệu đầu vào (stdin)</span>
+            <span class="text-[11px] text-slate-400 font-normal">— dùng cho cin, scanf, input()</span>
+          </div>
+          <button id="toggle-stdin-btn" class="text-[11px] text-sky-500 hover:underline cursor-pointer">Thu gọn</button>
+        </div>
+        <textarea id="stdin-input" rows="3" spellcheck="false"
+          class="w-full px-3 py-2 bg-transparent font-mono text-xs text-slate-800 dark:text-slate-200 outline-none resize-y select-text"
+          placeholder="Nhập input (mỗi giá trị cách nhau bởi dấu cách hoặc xuống dòng)..."></textarea>
+      </div>
+    </section>
+
+    <!-- Resizable Gutter -->
+    <div id="split-gutter" class="shrink-0 bg-slate-200 dark:bg-slate-800 md:w-1.5 md:h-auto h-1.5 w-full gutter-col z-10"></div>
+
+    <!-- RIGHT / BOTTOM: Output / Preview Pane -->
+    <section id="output-pane" class="flex flex-col min-h-0 min-w-0 bg-slate-50 dark:bg-slate-950" style="flex: 1 1 50%;">
+
+      <!-- HTML Preview Header -->
+      <div id="preview-header" class="shrink-0 h-10 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 px-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1">
+          <button data-out="preview" class="out-tab-btn px-2.5 py-1 rounded text-xs font-medium flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="eye" class="w-3.5 h-3.5"></i> Xem trước
+          </button>
+          <button data-out="console" class="out-tab-btn px-2.5 py-1 rounded text-xs font-medium flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="terminal-square" class="w-3.5 h-3.5"></i> Console
+            <span id="console-badge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-sky-500 text-white">0</span>
+          </button>
+        </div>
+
+        <!-- Responsive Viewport Switcher -->
+        <div id="viewport-controls" class="flex items-center gap-1">
+          <button data-vp="100%" title="Desktop (100%)" class="vp-btn p-1 rounded text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer">
+            <i data-lucide="monitor" class="w-3.5 h-3.5"></i>
+          </button>
+          <button data-vp="768px" title="Tablet (768px)" class="vp-btn p-1 rounded text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer">
+            <i data-lucide="tablet" class="w-3.5 h-3.5"></i>
+          </button>
+          <button data-vp="375px" title="Mobile (375px)" class="vp-btn p-1 rounded text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          </button>
+          <button id="clear-console-btn" title="Xóa Console" class="hidden p-1 rounded text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Terminal Header (for C++, C, Python, JS) -->
+      <div id="terminal-header" class="hidden shrink-0 h-10 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 px-3 items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i data-lucide="terminal" class="w-3.5 h-3.5 text-emerald-500"></i>
+          <span class="text-xs font-semibold">Kết quả chạy (Output)</span>
+          <span id="run-status-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-medium"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="run-meta" class="text-[11px] text-slate-500 dark:text-slate-400 font-mono"></span>
+          <button id="clear-terminal-btn" title="Xóa kết quả" class="p-1 rounded text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Preview Container (HTML) -->
+      <div id="preview-container" class="flex-1 min-h-0 flex justify-center bg-slate-200/70 dark:bg-slate-900/50 overflow-auto p-0">
+        <iframe id="preview-frame" sandbox="allow-scripts allow-forms allow-modals" class="bg-white w-full h-full border-0 transition-all duration-200 shadow-sm"></iframe>
+      </div>
+
+      <!-- Web Console Container (HTML mode console) -->
+      <div id="web-console-container" class="hidden flex-1 min-h-0 bg-white dark:bg-[#0d1117] font-mono text-xs p-3 overflow-auto custom-scroll select-text space-y-1.5">
+        <div class="text-slate-400 italic">Console sẵn sàng. Dùng console.log() trong JS để xem log tại đây.</div>
+      </div>
+
+      <!-- Terminal Output Container (C++, C, Python, JS) -->
+      <div id="terminal-container" class="hidden flex-1 min-h-0 bg-white dark:bg-[#0d1117] font-mono text-sm p-4 overflow-auto custom-scroll select-text">
+        <div id="terminal-empty" class="h-full flex flex-col items-center justify-center text-center text-slate-400 dark:text-slate-500 gap-2">
+          <i data-lucide="play-circle" class="w-8 h-8 opacity-60"></i>
+          <p class="text-xs">Nhấn <strong class="text-slate-600 dark:text-slate-300">Chạy</strong> hoặc <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-[11px]">Ctrl + Enter</kbd> để biên dịch và thực thi code.</p>
+        </div>
+        <div id="terminal-output" class="hidden space-y-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 px-3.5 py-2 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-200 translate-y-2 flex items-center gap-2">
+    <span id="toast-msg"></span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. EXAMPLES & LANGUAGE CONFIGURATION
+    // =========================================================================
+    const EXAMPLES = {
+      html: [
+        {
+          name: 'Thẻ Profile Tương Tác',
+          html: `<div class="card">
+  <div class="badge">Live Preview</div>
+  <h1>Xin chào, Coder! 👋</h1>
+  <p>Sửa code HTML, CSS hoặc JS bên trái và xem thay đổi ngay lập tức.</p>
+  <div class="counter-box">
+    <button id="dec-btn">-</button>
+    <span id="count">0</span>
+    <button id="inc-btn">+</button>
+  </div>
+</div>`,
+          css: `* { box-sizing: border-box; font-family: 'Inter', sans-serif; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #0f172a, #1e293b);
+  color: #f8fafc;
+}
+.card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  padding: 2rem;
+  border-radius: 1.25rem;
+  max-width: 380px;
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+}
+.badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(56, 189, 248, 0.2);
+  color: #38bdf8;
+  margin-bottom: 12px;
+}
+h1 { margin: 0 0 8px; font-size: 1.5rem; }
+p { color: #94a3b8; font-size: 0.92rem; line-height: 1.5; }
+.counter-box {
+  margin-top: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  background: rgba(15, 23, 42, 0.6);
+  padding: 8px 16px;
+  border-radius: 12px;
+}
+button {
+  width: 36px; height: 36px;
+  border: none; border-radius: 8px;
+  background: #38bdf8; color: #0f172a;
+  font-size: 1.2rem; font-weight: bold;
+  cursor: pointer;
+}
+button:hover { background: #7dd3fc; }
+#count { font-size: 1.25rem; font-weight: 700; min-width: 30px; }`,
+          js: `let count = 0;
+const countEl = document.getElementById('count');
+
+document.getElementById('inc-btn').addEventListener('click', () => {
+  count++;
+  countEl.textContent = count;
+  console.log('Tăng lên:', count);
+});
+
+document.getElementById('dec-btn').addEventListener('click', () => {
+  count--;
+  countEl.textContent = count;
+  console.log('Giảm xuống:', count);
+});`
+        },
+        {
+          name: 'Đồng hồ & Hiệu ứng Canvas',
+          html: `<div class="wrap">
+  <canvas id="fx" width="320" height="180"></canvas>
+  <div id="clock">00:00:00</div>
+</div>`,
+          css: `body {
+  margin: 0; height: 100vh; display: grid; place-items: center;
+  background: #090d16; color: #e2e8f0; font-family: monospace;
+}
+.wrap { text-align: center; }
+canvas { border-radius: 14px; border: 1px solid #1e293b; display: block; margin-bottom: 14px; }
+#clock { font-size: 2rem; font-weight: 700; color: #38bdf8; letter-spacing: 2px; }`,
+          js: `const clock = document.getElementById('clock');
+setInterval(() => {
+  clock.textContent = new Date().toLocaleTimeString('vi-VN');
+}, 1000);
+clock.textContent = new Date().toLocaleTimeString('vi-VN');
+
+const cv = document.getElementById('fx');
+const ctx = cv.getContext('2d');
+let t = 0;
+function draw() {
+  ctx.fillStyle = 'rgba(9, 13, 22, 0.2)';
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  for (let i = 0; i < 14; i++) {
+    const x = (i * 24 + t * 2) % cv.width;
+    const y = 90 + Math.sin(t * 0.05 + i * 0.6) * 50;
+    ctx.fillStyle = \`hsl(\${(i * 25 + t) % 360}, 85%, 60%)\`;
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  t++;
+  requestAnimationFrame(draw);
+}
+draw();`
+        }
+      ],
+      cpp: [
+        {
+          name: 'Hello World & Nhập xuất (cin/cout)',
+          stdin: '5\n10 20 30 40 50',
+          code: `#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    int n;
+    if (!(cin >> n)) {
+        cout << "Chua co du lieu stdin! Hay nhap n o khung stdin ben duoi." << endl;
+        return 0;
+    }
+
+    vector<int> a(n);
+    long long sum = 0;
+    for (int i = 0; i < n; i++) {
+        cin >> a[i];
+        sum += a[i];
+    }
+
+    cout << "So phan tu: " << n << "\\n";
+    cout << "Tong cac phan tu: " << sum << "\\n";
+    cout << "Trung binh cong: " << (double)sum / n << endl;
+    return 0;
+}`
+        },
+        {
+          name: 'Sắp xếp & Tìm số nguyên tố',
+          stdin: '30',
+          code: `#include <iostream>
+#include <vector>
+#include <cmath>
+using namespace std;
+
+bool isPrime(int x) {
+    if (x < 2) return false;
+    for (int i = 2; i * i <= x; i++) {
+        if (x % i == 0) return false;
+    }
+    return true;
+}
+
+int main() {
+    int limit = 30;
+    cin >> limit;
+
+    cout << "Cac so nguyen to <= " << limit << ": ";
+    for (int i = 2; i <= limit; i++) {
+        if (isPrime(i)) cout << i << " ";
+    }
+    cout << endl;
+    return 0;
+}`
+        }
+      ],
+      c: [
+        {
+          name: 'Cơ bản (printf & scanf)',
+          stdin: '7',
+          code: `#include <stdio.h>
+
+long long factorial(int n) {
+    long long res = 1;
+    for (int i = 2; i <= n; i++) res *= i;
+    return res;
+}
+
+int main() {
+    int n = 5;
+    if (scanf("%d", &n) != 1) n = 5;
+    printf("Giai thua cua %d la: %lld\\n", n, factorial(n));
+    return 0;
+}`
+        }
+      ],
+      python: [
+        {
+          name: 'Tính toán & List Comprehension',
+          stdin: '10',
+          code: `import math
+
+try:
+    n = int(input().strip())
+except EOFError:
+    n = 10
+
+squares = [i * i for i in range(1, n + 1)]
+print(f"Binh phuong tu 1 den {n}: {squares}")
+print(f"Tong = {sum(squares)}, Can bac 2 cua tong = {math.sqrt(sum(squares)):.4f}")`
+        },
+        {
+          name: 'Dãy Fibonacci',
+          stdin: '12',
+          code: `def fib(k):
+    a, b = 0, 1
+    res = []
+    for _ in range(k):
+        res.append(a)
+        a, b = b, a + b
+    return res
+
+try:
+    k = int(input())
+except Exception:
+    k = 10
+
+print(f"{k} so Fibonacci dau tien:", fib(k))`
+        }
+      ],
+      javascript: [
+        {
+          name: 'Xử lý mảng & Object',
+          stdin: '',
+          code: `const students = [
+  { name: 'An', score: 8.5 },
+  { name: 'Bình', score: 9.2 },
+  { name: 'Chi', score: 7.8 },
+  { name: 'Dũng', score: 9.5 }
+];
+
+const topStudents = students
+  .filter(s => s.score >= 8.5)
+  .sort((a, b) => b.score - a.score);
+
+console.log('Danh sách học sinh giỏi:');
+topStudents.forEach((s, idx) => {
+  console.log(\`\${idx + 1}. \${s.name} - Điểm: \${s.score}\`);
+});
+
+const avg = students.reduce((acc, s) => acc + s.score, 0) / students.length;
+console.log('Điểm trung bình lớp:', avg.toFixed(2));`
+        }
+      ]
+    };
+
+    const LANG_META = {
+      html: { filename: 'index.html', ext: 'html', wandbox: null },
+      cpp: { filename: 'main.cpp', ext: 'cpp', wandbox: 'gcc-head', options: 'warning,c++20' },
+      c: { filename: 'main.c', ext: 'c', wandbox: 'gcc-head-c', options: 'warning' },
+      python: { filename: 'main.py', ext: 'py', wandbox: 'cpython-3.12.7' },
+      javascript: { filename: 'main.js', ext: 'js', wandbox: null }
+    };
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT
+    // =========================================================================
+    const state = {
+      lang: 'html',
+      webSub: 'html', // 'html' | 'css' | 'js'
+      outTab: 'preview', // 'preview' | 'console'
+      layout: 'horizontal', // 'horizontal' | 'vertical'
+      fontSize: 14,
+      autoRun: true,
+      viewport: '100%',
+      stdinCollapsed: false,
+      consoleCount: 0,
+      isRunning: false,
+      buffers: {
+        html: {
+          html: EXAMPLES.html[0].html,
+          css: EXAMPLES.html[0].css,
+          js: EXAMPLES.html[0].js
+        },
+        cpp: { code: EXAMPLES.cpp[0].code, stdin: EXAMPLES.cpp[0].stdin },
+        c: { code: EXAMPLES.c[0].code, stdin: EXAMPLES.c[0].stdin },
+        python: { code: EXAMPLES.python[0].code, stdin: EXAMPLES.python[0].stdin },
+        javascript: { code: EXAMPLES.javascript[0].code, stdin: '' }
+      }
+    };
+
+    // Load saved state safely
+    try {
+      const saved = localStorage.getItem('codeplay_state_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.buffers) Object.assign(state.buffers, parsed.buffers);
+        if (parsed.lang && LANG_META[parsed.lang]) state.lang = parsed.lang;
+        if (parsed.fontSize) state.fontSize = parsed.fontSize;
+        if (parsed.theme === 'light') document.documentElement.classList.remove('dark');
+      }
+    } catch (_) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem('codeplay_state_v1', JSON.stringify({
+          lang: state.lang,
+          fontSize: state.fontSize,
+          theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+          buffers: state.buffers
+        }));
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // 3. DOM ELEMENTS
+    // =========================================================================
+    const el = {
+      langBtns: document.querySelectorAll('.lang-btn'),
+      exampleSelect: document.getElementById('example-select'),
+      autorunWrap: document.getElementById('autorun-wrap'),
+      autorunToggle: document.getElementById('autorun-toggle'),
+      runBtn: document.getElementById('run-btn'),
+      copyBtn: document.getElementById('copy-btn'),
+      downloadBtn: document.getElementById('download-btn'),
+      resetBtn: document.getElementById('reset-btn'),
+      layoutBtn: document.getElementById('layout-btn'),
+      themeBtn: document.getElementById('theme-btn'),
+      workspace: document.getElementById('workspace'),
+      editorPane: document.getElementById('editor-pane'),
+      outputPane: document.getElementById('output-pane'),
+      splitGutter: document.getElementById('split-gutter'),
+      webSubtabs: document.getElementById('web-subtabs'),
+      webSubBtns: document.querySelectorAll('.web-sub-btn'),
+      singleFileLabel: document.getElementById('single-file-label'),
+      filenameText: document.getElementById('filename-text'),
+      fontDec: document.getElementById('font-dec'),
+      fontInc: document.getElementById('font-inc'),
+      fontSizeLabel: document.getElementById('font-size-label'),
+      lineNumbers: document.getElementById('line-numbers'),
+      codeEditor: document.getElementById('code-editor'),
+      stdinPanel: document.getElementById('stdin-panel'),
+      stdinInput: document.getElementById('stdin-input'),
+      toggleStdinBtn: document.getElementById('toggle-stdin-btn'),
+      previewHeader: document.getElementById('preview-header'),
+      terminalHeader: document.getElementById('terminal-header'),
+      outTabBtns: document.querySelectorAll('.out-tab-btn'),
+      consoleBadge: document.getElementById('console-badge'),
+      viewportControls: document.getElementById('viewport-controls'),
+      vpBtns: document.querySelectorAll('.vp-btn'),
+      clearConsoleBtn: document.getElementById('clear-console-btn'),
+      clearTerminalBtn: document.getElementById('clear-terminal-btn'),
+      previewContainer: document.getElementById('preview-container'),
+      previewFrame: document.getElementById('preview-frame'),
+      webConsoleContainer: document.getElementById('web-console-container'),
+      terminalContainer: document.getElementById('terminal-container'),
+      terminalEmpty: document.getElementById('terminal-empty'),
+      terminalOutput: document.getElementById('terminal-output'),
+      runStatusBadge: document.getElementById('run-status-badge'),
+      runMeta: document.getElementById('run-meta'),
+      toast: document.getElementById('toast'),
+      toastMsg: document.getElementById('toast-msg')
+    };
+
+    // =========================================================================
+    // 4. UI RENDERING & HELPERS
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      el.toastMsg.textContent = msg;
+      el.toast.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.toast.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+      }, 2200);
+    }
+
+    function updateLineNumbers() {
+      const lines = el.codeEditor.value.split('\n').length;
+      let nums = '';
+      for (let i = 1; i <= lines; i++) {
+        nums += i + (i < lines ? '\n' : '');
+      }
+      el.lineNumbers.textContent = nums;
+      el.lineNumbers.scrollTop = el.codeEditor.scrollTop;
+    }
+
+    function getCurrentCode() {
+      if (state.lang === 'html') return state.buffers.html[state.webSub];
+      return state.buffers[state.lang].code;
+    }
+
+    function setCurrentCode(val) {
+      if (state.lang === 'html') {
+        state.buffers.html[state.webSub] = val;
+      } else {
+        state.buffers[state.lang].code = val;
+      }
+      saveState();
+    }
+
+    function populateExamples() {
+      const list = EXAMPLES[state.lang] || [];
+      el.exampleSelect.innerHTML = '';
+      list.forEach((item, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = 'Mẫu: ' + item.name;
+        el.exampleSelect.appendChild(opt);
+      });
+    }
+
+    function renderUI() {
+      // Language buttons
+      el.langBtns.forEach(btn => {
+        const active = btn.dataset.lang === state.lang;
+        btn.className = `lang-btn px-2.5 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition-all whitespace-nowrap cursor-pointer ${
+          active
+            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+        }`;
+      });
+
+      const isWeb = state.lang === 'html';
+      el.autorunWrap.classList.toggle('hidden', !isWeb);
+      el.autorunWrap.classList.toggle('flex', isWeb);
+
+      // Editor header
+      el.webSubtabs.classList.toggle('hidden', !isWeb);
+      el.webSubtabs.classList.toggle('flex', isWeb);
+      el.singleFileLabel.classList.toggle('hidden', isWeb);
+      el.singleFileLabel.classList.toggle('flex', !isWeb);
+
+      if (isWeb) {
+        el.webSubBtns.forEach(btn => {
+          const active = btn.dataset.sub === state.webSub;
+          btn.className = `web-sub-btn px-2.5 py-1 rounded text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
+            active
+              ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
+              : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+          }`;
+        });
+      } else {
+        el.filenameText.textContent = LANG_META[state.lang].filename;
+      }
+
+      // Stdin panel (show for cpp, c, python)
+      const needsStdin = ['cpp', 'c', 'python'].includes(state.lang);
+      el.stdinPanel.classList.toggle('hidden', !needsStdin);
+      if (needsStdin) {
+        el.stdinInput.value = state.buffers[state.lang].stdin || '';
+      }
+
+      // Output pane headers & containers
+      el.previewHeader.classList.toggle('hidden', !isWeb);
+      el.previewHeader.classList.toggle('flex', isWeb);
+      el.terminalHeader.classList.toggle('hidden', isWeb);
+      el.terminalHeader.classList.toggle('flex', !isWeb);
+
+      if (isWeb) {
+        el.terminalContainer.classList.add('hidden');
+        const showPreview = state.outTab === 'preview';
+        el.previewContainer.classList.toggle('hidden', !showPreview);
+        el.webConsoleContainer.classList.toggle('hidden', showPreview);
+        el.clearConsoleBtn.classList.toggle('hidden', showPreview);
+        el.vpBtns.forEach(b => b.classList.toggle('hidden', !showPreview));
+
+        el.outTabBtns.forEach(btn => {
+          const active = btn.dataset.out === state.outTab;
+          btn.className = `out-tab-btn px-2.5 py-1 rounded text-xs font-medium flex items-center gap-1.5 cursor-pointer ${
+            active
+              ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
+              : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+          }`;
+        });
+      } else {
+        el.previewContainer.classList.add('hidden');
+        el.webConsoleContainer.classList.add('hidden');
+        el.terminalContainer.classList.remove('hidden');
+      }
+
+      // Editor content & font size
+      el.codeEditor.value = getCurrentCode();
+      el.codeEditor.style.fontSize = state.fontSize + 'px';
+      el.lineNumbers.style.fontSize = state.fontSize + 'px';
+      el.fontSizeLabel.textContent = state.fontSize;
+      updateLineNumbers();
+    }
+
+    // =========================================================================
+    // 5. EXECUTION ENGINES
+    // =========================================================================
+
+    // --- A. HTML / CSS / JS Live Preview ---
+    function runWebPreview() {
+      const { html, css, js } = state.buffers.html;
+      const consoleHook = `<script>
+        (function() {
+          const send = (type, args) => {
+            try {
+              const serialized = args.map(a => {
+                if (typeof a === 'object' && a !== null) {
+                  try { return JSON.stringify(a, null, 2); } catch(e) { return String(a); }
+                }
+                return String(a);
+              });
+              parent.postMessage({ source: 'codeplay-console', type, args: serialized }, '*');
+            } catch(e) {}
+          };
+          ['log', 'info', 'warn', 'error'].forEach(fn => {
+            const orig = console[fn];
+            console[fn] = function(...args) {
+              send(fn, args);
+              orig.apply(console, args);
+            };
+          });
+          window.addEventListener('error', (e) => {
+            send('error', [e.message + ' (dòng ' + e.lineno + ')']);
+          });
+        })();
+      <\/script>`;
+
+      const fullDoc = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>${css}</style>
+${consoleHook}
+</head>
+<body>
+${html}
+<script>
+try {
+${js}
+} catch (err) {
+  console.error(err.name + ': ' + err.message);
+}
+<\/script>
+</body>
+</html>`;
+
+      el.previewFrame.srcdoc = fullDoc;
+    }
+
+    function appendWebConsole(type, text) {
+      if (state.consoleCount === 0) {
+        el.webConsoleContainer.innerHTML = '';
+      }
+      state.consoleCount++;
+      if (state.outTab !== 'console') {
+        el.consoleBadge.textContent = state.consoleCount;
+        el.consoleBadge.classList.remove('hidden');
+      }
+      const row = document.createElement('div');
+      const colorMap = {
+        error: 'text-rose-500 bg-rose-500/10 border-l-2 border-rose-500 pl-2 py-1 rounded-r',
+        warn: 'text-amber-500 bg-amber-500/10 border-l-2 border-amber-500 pl-2 py-1 rounded-r',
+        info: 'text-sky-400 border-l-2 border-sky-400 pl-2 py-0.5',
+        log: 'text-slate-700 dark:text-slate-200 border-b border-slate-100 dark:border-slate-800/60 pb-1'
+      };
+      row.className = `whitespace-pre-wrap break-words ${colorMap[type] || colorMap.log}`;
+      row.textContent = text;
+      el.webConsoleContainer.appendChild(row);
+      el.webConsoleContainer.scrollTop = el.webConsoleContainer.scrollHeight;
+    }
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.source === 'codeplay-console') {
+        appendWebConsole(e.data.type, e.data.args.join(' '));
+      }
+    });
+
+    // --- B. JavaScript In-Browser Runner ---
+    async function runJavaScript(code) {
+      const t0 = performance.now();
+      const logs = [];
+      const fakeConsole = {
+        log: (...a) => logs.push({ type: 'log', text: formatArgs(a) }),
+        info: (...a) => logs.push({ type: 'info', text: formatArgs(a) }),
+        warn: (...a) => logs.push({ type: 'warn', text: formatArgs(a) }),
+        error: (...a) => logs.push({ type: 'error', text: formatArgs(a) })
+      };
+
+      function formatArgs(args) {
+        return args.map(a => {
+          if (typeof a === 'object' && a !== null) {
+            try { return JSON.stringify(a, null, 2); } catch { return String(a); }
+          }
+          return String(a);
+        }).join(' ');
+      }
+
+      let errorMsg = '';
+      try {
+        const fn = new Function('console', `"use strict";\n${code}`);
+        const result = fn(fakeConsole);
+        if (result !== undefined) {
+          logs.push({ type: 'info', text: '↳ Return: ' + formatArgs([result]) });
+        }
+      } catch (err) {
+        errorMsg = `${err.name}: ${err.message}`;
+      }
+
+      const elapsed = (performance.now() - t0).toFixed(1);
+      renderTerminalResult({
+        status: errorMsg ? 'error' : 'success',
+        statusText: errorMsg ? 'Lỗi thực thi' : 'Thành công',
+        meta: `JS Engine • ${elapsed} ms`,
+        stdout: logs.map(l => l.text).join('\n'),
+        stderr: errorMsg
+      });
+    }
+
+    // --- C. Wandbox Cloud Compiler (C++, C, Python) + In-Browser Fallbacks ---
+    async function runWithWandbox(lang, code, stdin) {
+      const meta = LANG_META[lang];
+      const payload = {
+        compiler: meta.wandbox,
+        code: code,
+        stdin: stdin || '',
+        'compiler-option-raw': lang === 'cpp' ? '-std=c++20\n-O2\n-Wall' : (lang === 'c' ? '-O2\n-Wall' : '')
+      };
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+      const res = await fetch('https://wandbox.org/api/compile.json', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: controller.signal
+      });
+      clearTimeout(timeoutId);
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    }
+
+    // Lazy loader for external scripts (Pyodide fallback)
+    const loadedScripts = {};
+    function loadExternalScript(url) {
+      if (loadedScripts[url]) return loadedScripts[url];
+      loadedScripts[url] = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = url;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error('Không thể tải runtime: ' + url));
+        document.head.appendChild(s);
+      });
+      return loadedScripts[url];
+    }
+
+    let pyodideInstance = null;
+    async function runPythonFallback(code, stdin) {
+      renderTerminalLoading('Đang khởi tạo Python WebAssembly (lần đầu mất vài giây)...');
+      await loadExternalScript('https://cdn.jsdelivr.net/pyodide/v0.26.1/full/pyodide.js');
+      if (!pyodideInstance) {
+        pyodideInstance = await window.loadPyodide({
+          indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.1/full/'
+        });
+      }
+      const stdoutLines = [];
+      const stderrLines = [];
+      const stdinLines = (stdin || '').split('\n');
+      let stdinIdx = 0;
+
+      pyodideInstance.setStdin({
+        stdin: () => (stdinIdx < stdinLines.length ? stdinLines[stdinIdx++] : undefined)
+      });
+      pyodideInstance.setStdout({ batched: (msg) => stdoutLines.push(msg) });
+      pyodideInstance.setStderr({ batched: (msg) => stderrLines.push(msg) });
+
+      const t0 = performance.now();
+      let errStr = '';
+      try {
+        await pyodideInstance.runPythonAsync(code);
+      } catch (e) {
+        errStr = e.message || String(e);
+      }
+      const elapsed = (performance.now() - t0).toFixed(0);
+      return {
+        status: (errStr || stderrLines.length) ? 'error' : 'success',
+        statusText: (errStr || stderrLines.length) ? 'Lỗi Python' : 'Thành công',
+        meta: `Pyodide WASM • ${elapsed} ms`,
+        stdout: stdoutLines.join('\n'),
+        stderr: [stderrLines.join('\n'), errStr].filter(Boolean).join('\n')
+      };
+    }
+
+    async function runCompiledOrScript() {
+      if (state.isRunning) return;
+      const lang = state.lang;
+      const code = state.buffers[lang].code;
+      const stdin = state.buffers[lang].stdin || '';
+
+      if (lang === 'javascript') {
+        await runJavaScript(code);
+        return;
+      }
+
+      state.isRunning = true;
+      el.runBtn.disabled = true;
+      el.runBtn.classList.add('opacity-70');
+      renderTerminalLoading(`Đang biên dịch & chạy ${LANG_META[lang].filename}...`);
+
+      const t0 = performance.now();
+      try {
+        const data = await runWithWandbox(lang, code, stdin);
+        const elapsed = (performance.now() - t0).toFixed(0);
+        const compileErr = data.compiler_error || data.compiler_message || '';
+        const progErr = data.program_error || '';
+        const stdout = data.program_output || '';
+        const exitCode = data.status !== undefined ? Number(data.status) : 0;
+
+        const hasCompileErr = Boolean(data.compiler_error);
+        const isSuccess = exitCode === 0 && !hasCompileErr;
+
+        renderTerminalResult({
+          status: isSuccess ? 'success' : 'error',
+          statusText: hasCompileErr ? 'Lỗi biên dịch' : (exitCode === 0 ? 'Thành công (Exit 0)' : `Lỗi (Exit ${exitCode})`),
+          meta: `Wandbox (${LANG_META[lang].wandbox}) • ${elapsed} ms`,
+          stdout,
+          stderr: [compileErr, progErr].filter(Boolean).join('\n')
+        });
+      } catch (cloudErr) {
+        if (lang === 'python') {
+          try {
+            const pyRes = await runPythonFallback(code, stdin);
+            renderTerminalResult(pyRes);
+          } catch (fbErr) {
+            renderTerminalResult({
+              status: 'error',
+              statusText: 'Không thể kết nối',
+              meta: 'Lỗi mạng / Runtime',
+              stdout: '',
+              stderr: `Không thể chạy Python (${cloudErr.message}). Hãy kiểm tra kết nối mạng.`
+            });
+          }
+        } else {
+          renderTerminalResult({
+            status: 'error',
+            statusText: 'Lỗi kết nối trình biên dịch',
+            meta: 'Wandbox API',
+            stdout: '',
+            stderr: `Không thể kết nối máy chủ biên dịch ${lang.toUpperCase()} (${cloudErr.message}).\nVui lòng kiểm tra kết nối internet hoặc thử lại sau ít giây.`
+          });
+        }
+      } finally {
+        state.isRunning = false;
+        el.runBtn.disabled = false;
+        el.runBtn.classList.remove('opacity-70');
+      }
+    }
+
+    function renderTerminalLoading(msg) {
+      el.terminalEmpty.classList.add('hidden');
+      el.terminalOutput.classList.remove('hidden');
+      el.runStatusBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-500/15 text-sky-500';
+      el.runStatusBadge.textContent = 'Đang chạy...';
+      el.runStatusBadge.classList.remove('hidden');
+      el.runMeta.textContent = '';
+      el.terminalOutput.innerHTML = `<div class="flex items-center gap-2 text-sky-500 text-xs">
+        <span class="w-3.5 h-3.5 border-2 border-sky-500 border-t-transparent rounded-full animate-spin inline-block"></span>
+        <span>${msg}</span>
+      </div>`;
+    }
+
+    function renderTerminalResult({ status, statusText, meta, stdout, stderr }) {
+      el.terminalEmpty.classList.add('hidden');
+      el.terminalOutput.classList.remove('hidden');
+      el.runStatusBadge.classList.remove('hidden');
+      el.runStatusBadge.textContent = statusText;
+      el.runStatusBadge.className = status === 'success'
+        ? 'px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-500'
+        : 'px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-500/15 text-rose-500';
+      el.runMeta.textContent = meta || '';
+
+      el.terminalOutput.innerHTML = '';
+
+      if (stdout) {
+        const outBlock = document.createElement('pre');
+        outBlock.className = 'whitespace-pre-wrap break-words text-slate-800 dark:text-slate-100 leading-relaxed';
+        outBlock.textContent = stdout;
+        el.terminalOutput.appendChild(outBlock);
+      }
+
+      if (stderr) {
+        const errWrap = document.createElement('div');
+        errWrap.className = 'rounded-lg bg-rose-500/10 border border-rose-500/30 p-3 text-rose-600 dark:text-rose-400 text-xs';
+        const errTitle = document.createElement('div');
+        errTitle.className = 'font-semibold mb-1';
+        errTitle.textContent = 'Thông báo lỗi / Compiler stderr:';
+        const errPre = document.createElement('pre');
+        errPre.className = 'whitespace-pre-wrap break-words leading-relaxed';
+        errPre.textContent = stderr;
+        errWrap.appendChild(errTitle);
+        errWrap.appendChild(errPre);
+        el.terminalOutput.appendChild(errWrap);
+      }
+
+      if (!stdout && !stderr) {
+        const emptyOut = document.createElement('div');
+        emptyOut.className = 'text-slate-400 italic text-xs';
+        emptyOut.textContent = '(Chương trình kết thúc và không in ra nội dung nào)';
+        el.terminalOutput.appendChild(emptyOut);
+      }
+    }
+
+    function executeCurrent() {
+      if (state.lang === 'html') {
+        runWebPreview();
+      } else {
+        runCompiledOrScript();
+      }
+    }
+
+    // =========================================================================
+    // 6. EVENT LISTENERS
+    // =========================================================================
+
+    // Language switch
+    el.langBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.lang = btn.dataset.lang;
+        populateExamples();
+        renderUI();
+        saveState();
+        if (state.lang === 'html') {
+          runWebPreview();
+        }
+      });
+    });
+
+    // HTML/CSS/JS subtabs
+    el.webSubBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.webSub = btn.dataset.sub;
+        renderUI();
+      });
+    });
+
+    // Output tabs (Preview vs Console)
+    el.outTabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.outTab = btn.dataset.out;
+        if (state.outTab === 'console') {
+          state.consoleCount = 0;
+          el.consoleBadge.classList.add('hidden');
+        }
+        renderUI();
+      });
+    });
+
+    // Viewport switcher
+    el.vpBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.viewport = btn.dataset.vp;
+        el.previewFrame.style.width = state.viewport;
+        el.previewContainer.classList.toggle('p-3', state.viewport !== '100%');
+        el.vpBtns.forEach(b => b.classList.toggle('text-sky-500', b.dataset.vp === state.viewport));
+      });
+    });
+
+    // Editor input + Auto-run debounce
+    let autoRunTimer = null;
+    el.codeEditor.addEventListener('input', () => {
+      setCurrentCode(el.codeEditor.value);
+      updateLineNumbers();
+      if (state.lang === 'html' && state.autoRun) {
+        clearTimeout(autoRunTimer);
+        autoRunTimer = setTimeout(runWebPreview, 320);
+      }
+    });
+
+    el.codeEditor.addEventListener('scroll', () => {
+      el.lineNumbers.scrollTop = el.codeEditor.scrollTop;
+    });
+
+    // Tab key indentation & Ctrl+Enter shortcut
+    el.codeEditor.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = el.codeEditor.selectionStart;
+        const end = el.codeEditor.selectionEnd;
+        const val = el.codeEditor.value;
+        el.codeEditor.value = val.substring(0, start) + '  ' + val.substring(end);
+        el.codeEditor.selectionStart = el.codeEditor.selectionEnd = start + 2;
+        setCurrentCode(el.codeEditor.value);
+        updateLineNumbers();
+      } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        executeCurrent();
+      }
+    });
+
+    // Stdin input
+    el.stdinInput.addEventListener('input', () => {
+      if (state.buffers[state.lang]) {
+        state.buffers[state.lang].stdin = el.stdinInput.value;
+        saveState();
+      }
+    });
+
+    el.toggleStdinBtn.addEventListener('click', () => {
+      state.stdinCollapsed = !state.stdinCollapsed;
+      el.stdinInput.classList.toggle('hidden', state.stdinCollapsed);
+      el.toggleStdinBtn.textContent = state.stdinCollapsed ? 'Mở rộng' : 'Thu gọn';
+    });
+
+    // Auto-run checkbox
+    el.autorunToggle.addEventListener('change', () => {
+      state.autoRun = el.autorunToggle.checked;
+      if (state.autoRun && state.lang === 'html') runWebPreview();
+    });
+
+    // Run button
+    el.runBtn.addEventListener('click', executeCurrent);
+
+    // Example picker
+    el.exampleSelect.addEventListener('change', () => {
+      const idx = Number(el.exampleSelect.value);
+      const ex = (EXAMPLES[state.lang] || [])[idx];
+      if (!ex) return;
+      if (state.lang === 'html') {
+        state.buffers.html = { html: ex.html, css: ex.css, js: ex.js };
+      } else {
+        state.buffers[state.lang] = { code: ex.code, stdin: ex.stdin || '' };
+      }
+      renderUI();
+      saveState();
+      if (state.lang === 'html') runWebPreview();
+      showToast('Đã nạp code mẫu: ' + ex.name);
+    });
+
+    // Reset button
+    el.resetBtn.addEventListener('click', () => {
+      el.exampleSelect.value = '0';
+      el.exampleSelect.dispatchEvent(new Event('change'));
+    });
+
+    // Copy button
+    el.copyBtn.addEventListener('click', async () => {
+      const text = el.codeEditor.value;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Đã sao chép code!');
+      } catch {
+        el.codeEditor.select();
+        document.execCommand('copy');
+        showToast('Đã sao chép code!');
+      }
+    });
+
+    // Download button
+    el.downloadBtn.addEventListener('click', () => {
+      let content = getCurrentCode();
+      let filename = LANG_META[state.lang].filename;
+      if (state.lang === 'html') {
+        const { html, css, js } = state.buffers.html;
+        content = `<!DOCTYPE html>\n<html lang="vi">\n<head>\n<meta charset="UTF-8">\n<title>CodePlay Export</title>\n<style>\n${css}\n</style>\n</head>\n<body>\n${html}\n<script>\n${js}\n<\/script>\n</body>\n</html>`;
+      }
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Đang tải ' + filename);
+    });
+
+    // Font size
+    el.fontDec.addEventListener('click', () => {
+      state.fontSize = Math.max(11, state.fontSize - 1);
+      renderUI();
+      saveState();
+    });
+    el.fontInc.addEventListener('click', () => {
+      state.fontSize = Math.min(22, state.fontSize + 1);
+      renderUI();
+      saveState();
+    });
+
+    // Clear console / terminal
+    el.clearConsoleBtn.addEventListener('click', () => {
+      state.consoleCount = 0;
+      el.consoleBadge.classList.add('hidden');
+      el.webConsoleContainer.innerHTML = '<div class="text-slate-400 italic">Console đã được xóa.</div>';
+    });
+
+    el.clearTerminalBtn.addEventListener('click', () => {
+      el.terminalOutput.innerHTML = '';
+      el.terminalOutput.classList.add('hidden');
+      el.terminalEmpty.classList.remove('hidden');
+      el.runStatusBadge.classList.add('hidden');
+      el.runMeta.textContent = '';
+    });
+
+    // Theme toggle
+    el.themeBtn.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      saveState();
+    });
+
+    // Layout toggle (Horizontal vs Vertical on desktop)
+    el.layoutBtn.addEventListener('click', () => {
+      state.layout = state.layout === 'horizontal' ? 'vertical' : 'horizontal';
+      if (state.layout === 'vertical') {
+        el.workspace.classList.remove('md:flex-row');
+        el.splitGutter.className = 'shrink-0 bg-slate-200 dark:bg-slate-800 h-1.5 w-full gutter-row z-10';
+      } else {
+        el.workspace.classList.add('md:flex-row');
+        el.splitGutter.className = 'shrink-0 bg-slate-200 dark:bg-slate-800 md:w-1.5 md:h-auto h-1.5 w-full gutter-col z-10';
+      }
+      el.editorPane.style.flex = '1 1 50%';
+      el.outputPane.style.flex = '1 1 50%';
+    });
+
+    // Resizable Split Gutter
+    let isResizing = false;
+    el.splitGutter.addEventListener('mousedown', (e) => {
+      isResizing = true;
+      el.splitGutter.classList.add('gutter-active');
+      el.previewFrame.style.pointerEvents = 'none';
+      e.preventDefault();
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isResizing) return;
+      const rect = el.workspace.getBoundingClientRect();
+      const isRow = window.innerWidth >= 768 && state.layout === 'horizontal';
+      let pct = isRow
+        ? ((e.clientX - rect.left) / rect.width) * 100
+        : ((e.clientY - rect.top) / rect.height) * 100;
+      pct = Math.max(20, Math.min(80, pct));
+      el.editorPane.style.flex = `0 0 ${pct}%`;
+      el.outputPane.style.flex = `0 0 ${100 - pct}%`;
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (!isResizing) return;
+      isResizing = false;
+      el.splitGutter.classList.remove('gutter-active');
+      el.previewFrame.style.pointerEvents = 'auto';
+    });
+
+    // =========================================================================
+    // 7. INITIALIZE
+    // =========================================================================
+    if (window.lucide) lucide.createIcons();
+    populateExamples();
+    renderUI();
+    if (state.lang === 'html') runWebPreview();
+  </script>
+</body>
+</html>
