@@ -146,6 +146,13 @@
     html.dark #graph-svg .edge-label { fill: #e2e8f0; stroke: #0f172a; }
     .graph-tool-active { background: #dc2626 !important; color: white !important; border-color: #dc2626 !important; }
 
+
+    /* Notes module: đồng bộ giao diện HaizZ Code */
+    #view-note input, #view-note textarea { font-family: inherit; }
+    #view-note button:focus-visible, #view-note input:focus-visible, #view-note textarea:focus-visible {
+      outline: 2px solid rgba(220,38,38,.55); outline-offset: 2px;
+    }
+    html.dark #view-note { color: #e5e7eb; }
   </style>
 </head>
 <body class="bg-white text-slate-900 dark:bg-ide-950 dark:text-slate-100 font-sans flex flex-col h-screen overflow-hidden select-none">
@@ -485,6 +492,65 @@
   </section>
 
 
+
+  <!-- =======================================================================
+       VIEW 5: GHI CHÚ
+       ======================================================================= -->
+  <section id="view-note" class="app-view hidden flex-1 flex flex-col min-h-0 overflow-auto custom-scroll bg-red-500/10 dark:bg-ide-950">
+    <header class="shrink-0 px-4 sm:px-6 py-3 border-b border-slate-200 dark:border-ide-800 bg-white dark:bg-ide-900 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button data-home-trigger class="flex items-center gap-2 pr-3 py-1.5 border-r border-slate-200 dark:border-ide-800 hover:opacity-85 transition-opacity cursor-pointer" title="Về Trang chủ HaizZ Code">
+          <img src="ITK13.png" alt="HaizZ Code" class="w-8 h-8 rounded object-cover border border-slate-200 dark:border-ide-700">
+          <span class="font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white whitespace-nowrap">HaizZ <span class="text-red-600">Code</span></span>
+        </button>
+        <div class="flex items-center gap-2 min-w-0">
+          <i data-lucide="notebook-pen" class="w-4 h-4 text-red-600 shrink-0"></i>
+          <span class="font-semibold text-sm truncate">Ghi chú</span>
+        </div>
+      </div>
+      <button class="px-3.5 py-2 rounded bg-red-600 hover:bg-red-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer" id="note-add-button" type="button">
+        <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Tạo ghi chú</span>
+      </button>
+    </header>
+
+    <div id="note-main-view" class="w-full max-w-5xl mx-auto p-4 sm:p-6 lg:p-8">
+      <section class="flex items-center justify-between flex-wrap gap-3 mb-4 px-4 py-3 rounded-lg border border-slate-200 dark:border-ide-800 bg-white dark:bg-ide-900 text-slate-600 dark:text-slate-300 text-xs">
+        <span>Ưu tiên ghi chú sắp đến hạn lên đầu</span>
+        <label class="flex items-center gap-2">
+          Trong vòng
+          <input id="note-priority-days" type="number" min="0" max="365" step="1" value="1" aria-label="Số ngày ưu tiên" class="w-16 px-2 py-1.5 rounded border border-slate-300 dark:border-ide-700 bg-white dark:bg-ide-950 text-slate-900 dark:text-white outline-none focus:border-red-600">
+          ngày
+        </label>
+      </section>
+      <p id="note-main-status" class="min-h-[18px] mb-3 text-xs text-slate-500 dark:text-slate-400" aria-live="polite">Các thay đổi được tự động lưu.</p>
+      <section id="note-list" class="grid gap-3" aria-label="Danh sách ghi chú"></section>
+    </div>
+
+    <div id="note-editor-view" class="hidden w-full max-w-5xl mx-auto p-4 sm:p-6 lg:p-8">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <button class="px-3 py-2 rounded border border-slate-200 dark:border-ide-700 bg-white dark:bg-ide-900 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-red-500 hover:text-red-600 cursor-pointer" id="note-back-button" type="button">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5 inline-block mr-1"></i>Quay lại
+        </button>
+        <button class="px-3.5 py-2 rounded bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer" id="note-save-button" type="button">Hoàn tất</button>
+      </div>
+      <p id="note-editor-status" class="min-h-[18px] mb-3 text-xs text-slate-500 dark:text-slate-400" aria-live="polite">Nội dung được tự động lưu.</p>
+      <article class="p-5 sm:p-6 rounded-xl border border-slate-200 dark:border-ide-800 bg-white dark:bg-ide-900 shadow-sm">
+        <input class="w-full py-2.5 border-0 border-b border-slate-200 dark:border-ide-700 outline-none bg-transparent text-slate-900 dark:text-white text-xl sm:text-2xl font-bold placeholder:text-slate-400 focus:border-red-500" id="note-title-input" type="text" placeholder="Tiêu đề ghi chú (bắt buộc)" maxlength="180" autocomplete="off">
+        <textarea class="block w-full min-h-[260px] mt-4 py-2 border-0 outline-none resize-y bg-transparent text-slate-800 dark:text-slate-200 text-sm leading-7 placeholder:text-slate-400" id="note-content-input" placeholder="Nội dung ghi chú..."></textarea>
+        <div class="flex items-center justify-between flex-wrap gap-3 mt-4 pt-4 border-t border-slate-200 dark:border-ide-700">
+          <label class="flex items-center flex-wrap gap-2 text-xs text-slate-500 dark:text-slate-400">
+            Thời hạn kết thúc:
+            <input class="px-2.5 py-2 rounded border border-slate-200 dark:border-ide-700 bg-white dark:bg-ide-950 text-slate-800 dark:text-slate-200 text-xs" id="note-deadline-input" type="date">
+          </label>
+          <button class="px-3 py-2 rounded bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-xs font-medium hover:bg-red-100 dark:hover:bg-red-900/40 cursor-pointer" id="note-delete-button" type="button">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5 inline-block mr-1"></i>Xóa ghi chú
+          </button>
+        </div>
+      </article>
+      <p class="mt-3 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Ghi chú được tự động lưu khi anh nhập hoặc thay đổi thời hạn. Tiêu đề là thông tin bắt buộc.</p>
+    </div>
+  </section>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-8 right-4 z-50 px-3.5 py-2 rounded bg-red-600 text-white text-xs font-medium shadow-md opacity-0 pointer-events-none transition-all duration-200 translate-y-2 flex items-center gap-2">
     <span id="toast-msg"></span>
@@ -515,6 +581,13 @@
         subtitle: 'Vẽ đồ thị bằng cách tạo đỉnh, nối cạnh, kéo thả và chỉnh sửa trọng số.',
         badge: 'Graph Editor',
         icon: 'network'
+      },
+      {
+        id: 'note',
+        title: 'Ghi Chú',
+        subtitle: 'Tạo, chỉnh sửa và quản lý ghi chú cá nhân kèm thời hạn hoàn thành.',
+        badge: 'Notes',
+        icon: 'notebook-pen'
       }
     ];
 
@@ -730,6 +803,8 @@
       } else if (viewId === 'graph') {
         initGraphEditor();
         renderGraph();
+      } else if (viewId === 'note') {
+        noteRenderList();
       }
     }
 
@@ -1139,24 +1214,55 @@
         btn.addEventListener('click', () => {
           const file = state.savedFiles.find(x => x.id === btn.dataset.renameId);
           if (!file) return;
-          const extension = file.lang === 'cpp' ? '.cpp' : '.html';
+
+          // Chuyển tên file thành ô nhập ngay trên thẻ, không dùng prompt/tab riêng.
+          const card = btn.closest('#file-list-grid > div');
+          const nameBox = card?.querySelector('.font-mono.text-sm.font-semibold');
+          const actionBar = btn.parentElement;
+          if (!nameBox || !actionBar) return;
+
           const currentBase = file.name.replace(/\.(cpp|html)$/i, '');
-          const entered = window.prompt('Nhập tên file mới:', currentBase);
-          if (entered === null) return;
-          let nextName = entered.trim();
-          if (!nextName) {
-            showToast('Tên file không được để trống');
-            return;
-          }
-          nextName = nextName.replace(/[\\/:*?"<>|]/g, '_');
-          if (!/\.(cpp|html)$/i.test(nextName)) nextName += extension;
-          else if (file.lang === 'cpp' && !/\.cpp$/i.test(nextName)) nextName = nextName.replace(/\.html$/i, '.cpp');
-          else if (file.lang === 'html' && !/\.html$/i.test(nextName)) nextName = nextName.replace(/\.cpp$/i, '.html');
-          file.name = nextName;
-          file.updatedAt = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-          saveState();
-          renderFileManager();
-          showToast('Đã đổi tên thành ' + nextName);
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.value = currentBase;
+          input.setAttribute('aria-label', 'Tên file mới');
+          input.className = 'w-full min-w-0 px-2 py-1 rounded border border-red-400 dark:border-red-500 bg-white dark:bg-ide-950 text-sm font-mono text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-red-500/20';
+          nameBox.replaceWith(input);
+
+          actionBar.innerHTML = `
+            <button type="button" data-save-rename class="flex-1 py-1.5 px-3 rounded bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer">Lưu tên</button>
+            <button type="button" data-cancel-rename class="py-1.5 px-3 rounded border border-slate-200 dark:border-ide-700 text-slate-600 dark:text-slate-200 text-xs font-medium cursor-pointer">Hủy</button>
+          `;
+
+          const cancelRename = () => renderFileManager();
+          const saveRename = () => {
+            let nextName = input.value.trim();
+            if (!nextName) {
+              showToast('Tên file không được để trống');
+              input.focus();
+              return;
+            }
+            nextName = nextName.replace(/[\\/:*?"<>|]/g, '_');
+            const extension = file.lang === 'cpp' ? '.cpp' : '.html';
+            if (!/\.(cpp|html)$/i.test(nextName)) nextName += extension;
+            else if (file.lang === 'cpp' && !/\.cpp$/i.test(nextName)) nextName = nextName.replace(/\.html$/i, '.cpp');
+            else if (file.lang === 'html' && !/\.html$/i.test(nextName)) nextName = nextName.replace(/\.cpp$/i, '.html');
+
+            file.name = nextName;
+            file.updatedAt = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+            saveState();
+            renderFileManager();
+            showToast('Đã đổi tên thành ' + nextName);
+          };
+
+          actionBar.querySelector('[data-save-rename]').addEventListener('click', saveRename);
+          actionBar.querySelector('[data-cancel-rename]').addEventListener('click', cancelRename);
+          input.addEventListener('keydown', evt => {
+            if (evt.key === 'Enter') { evt.preventDefault(); saveRename(); }
+            if (evt.key === 'Escape') { evt.preventDefault(); cancelRename(); }
+          });
+          input.focus();
+          input.select();
         });
       });
 
@@ -1843,6 +1949,248 @@ ${js}
       el.splitGutter.classList.remove('gutter-active');
       el.previewFrame.style.pointerEvents = 'auto';
     });
+
+
+    // =========================================================================
+    // 9. GHI CHÚ MODULE (tích hợp từ note.html)
+    // =========================================================================
+    const NOTE_STORAGE_KEY = "ghi-chu-app-v3";
+    const NOTE_OLD_KEYS = ["ghi-chu-app-v2", "ghi-chu-app-v1"];
+    const NOTE_SETTINGS_KEY = "ghi-chu-settings-v1";
+    const noteEl = {
+      main: document.getElementById("note-main-view"),
+      editor: document.getElementById("note-editor-view"),
+      list: document.getElementById("note-list"),
+      mainStatus: document.getElementById("note-main-status"),
+      editorStatus: document.getElementById("note-editor-status"),
+      priority: document.getElementById("note-priority-days"),
+      title: document.getElementById("note-title-input"),
+      content: document.getElementById("note-content-input"),
+      deadline: document.getElementById("note-deadline-input")
+    };
+    let noteItems = noteLoadItems();
+    let notePriorityDays = noteLoadPriority();
+    let noteActiveId = null;
+    let noteIsNew = false;
+    noteEl.priority.value = notePriorityDays;
+
+    function noteLoadItems() {
+      try {
+        let raw = localStorage.getItem(NOTE_STORAGE_KEY);
+        if (!raw) {
+          for (const key of NOTE_OLD_KEYS) {
+            raw = localStorage.getItem(key);
+            if (raw) break;
+          }
+        }
+        const data = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(data)) return [];
+        return data.map((n, i) => ({
+          id: n.id || "migrated-" + i + "-" + Date.now(),
+          title: n.title || "",
+          content: n.content || "",
+          deadline: n.deadline || "",
+          completed: Boolean(n.completed),
+          createdAt: Number(n.createdAt) || Date.now() - i
+        }));
+      } catch { return []; }
+    }
+
+    function noteLoadPriority() {
+      const value = Number(localStorage.getItem(NOTE_SETTINGS_KEY));
+      return Number.isFinite(value) && value >= 0 ? Math.min(365, Math.floor(value)) : 1;
+    }
+
+    function notePersist() {
+      try {
+        localStorage.setItem(NOTE_STORAGE_KEY, JSON.stringify(noteItems));
+        noteEl.mainStatus.textContent = "Đã tự động lưu.";
+        noteEl.editorStatus.textContent = "Đã tự động lưu.";
+      } catch {
+        noteEl.mainStatus.textContent = "Không thể lưu trên trình duyệt này.";
+        noteEl.editorStatus.textContent = "Không thể lưu trên trình duyệt này.";
+      }
+    }
+
+    function noteDaysUntil(dateString) {
+      if (!dateString) return null;
+      const [y, m, d] = dateString.split("-").map(Number);
+      const due = new Date(y, m - 1, d);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return Math.round((due - today) / 86400000);
+    }
+
+    function noteSortedItems() {
+      return [...noteItems].sort((a, b) => {
+        if (a.completed !== b.completed) return a.completed ? 1 : -1;
+        const da = noteDaysUntil(a.deadline), db = noteDaysUntil(b.deadline);
+        const pa = !a.completed && da !== null && da <= notePriorityDays;
+        const pb = !b.completed && db !== null && db <= notePriorityDays;
+        if (pa !== pb) return pa ? -1 : 1;
+        if (pa && pb && da !== db) return da - db;
+        return b.createdAt - a.createdAt;
+      });
+    }
+
+    function noteShowMain() {
+      noteEl.editor.classList.add("hidden");
+      noteEl.main.classList.remove("hidden");
+      noteActiveId = null;
+      noteIsNew = false;
+      noteRenderList();
+    }
+
+    function noteShowEditor(note, creating = false) {
+      noteActiveId = note.id;
+      noteIsNew = creating;
+      noteEl.title.value = note.title || "";
+      noteEl.content.value = note.content || "";
+      noteEl.deadline.value = note.deadline || "";
+      noteEl.main.classList.add("hidden");
+      noteEl.editor.classList.remove("hidden");
+      noteEl.editorStatus.textContent = creating ? "Tạo ghi chú mới." : "Nội dung được tự động lưu.";
+      noteEl.title.focus();
+      noteEl.title.setSelectionRange(noteEl.title.value.length, noteEl.title.value.length);
+    }
+
+    function noteCurrentItem() {
+      return noteItems.find(n => n.id === noteActiveId);
+    }
+
+    function noteSyncEditor() {
+      const note = noteCurrentItem();
+      if (!note) return;
+      note.title = noteEl.title.value;
+      note.content = noteEl.content.value;
+      note.deadline = noteEl.deadline.value;
+      notePersist();
+    }
+
+    function noteRenderList() {
+      noteEl.list.replaceChildren();
+      if (noteItems.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "p-12 rounded-xl border border-dashed border-slate-300 dark:border-ide-700 bg-white/70 dark:bg-ide-900/60 text-slate-500 dark:text-slate-400 text-center leading-relaxed";
+        const strong = document.createElement("strong");
+        strong.className = "block mb-1 text-base text-slate-700 dark:text-slate-200";
+        strong.textContent = "Chưa có ghi chú nào";
+        const text = document.createElement("span");
+        text.className = "text-xs";
+        text.textContent = "Nhấn “Tạo ghi chú” để bắt đầu.";
+        empty.append(strong, text);
+        noteEl.list.append(empty);
+        return;
+      }
+
+      for (const note of noteSortedItems()) {
+        const row = document.createElement("article");
+        row.className = "flex items-center gap-3 min-h-[68px] p-3 sm:px-4 rounded-xl border border-slate-200 dark:border-ide-800 bg-white dark:bg-ide-900 shadow-sm transition-all";
+        const remaining = noteDaysUntil(note.deadline);
+        if (!note.completed && remaining !== null && remaining <= notePriorityDays) {
+          row.classList.add("border-amber-400", "dark:border-amber-500");
+        }
+        if (note.completed) row.classList.add("opacity-60");
+
+        const open = document.createElement("button");
+        open.type = "button";
+        open.className = "flex-1 min-w-0 min-h-10 flex items-center text-left";
+        const wrap = document.createElement("span");
+        wrap.className = "min-w-0";
+        const title = document.createElement("span");
+        title.className = "block overflow-hidden text-ellipsis whitespace-nowrap text-sm font-bold text-slate-900 dark:text-white";
+        title.textContent = note.title || "(Chưa có tiêu đề)";
+        if (note.completed) title.classList.add("line-through");
+        wrap.append(title);
+
+        if (note.deadline) {
+          const meta = document.createElement("span");
+          meta.className = "block mt-1 text-[11px] text-slate-500 dark:text-slate-400";
+          if (!note.completed && remaining < 0) meta.textContent = "Quá hạn " + Math.abs(remaining) + " ngày";
+          else if (!note.completed && remaining === 0) meta.textContent = "Đến hạn hôm nay";
+          else if (!note.completed && remaining <= notePriorityDays) meta.textContent = "Còn " + remaining + " ngày";
+          else meta.textContent = "Thời hạn: " + note.deadline.split("-").reverse().join("/");
+          wrap.append(meta);
+        }
+        open.append(wrap);
+        open.addEventListener("click", () => noteShowEditor(note, false));
+
+        const check = document.createElement("button");
+        check.type = "button";
+        check.className = "shrink-0 w-9 h-9 grid place-items-center rounded-lg border border-slate-300 dark:border-ide-700 bg-white dark:bg-ide-850 text-slate-500 dark:text-slate-300 text-xl font-bold hover:border-emerald-500 hover:text-emerald-600 cursor-pointer";
+        check.textContent = "✓";
+        check.title = "Xác nhận hoàn thành và xóa ghi chú";
+        check.setAttribute("aria-label", check.title);
+        check.addEventListener("click", () => {
+          const name = note.title.trim() || "ghi chú này";
+          if (!confirm('Xác nhận hoàn thành ghi chú "' + name + '"?\nGhi chú sẽ được xóa khỏi danh sách.')) return;
+          noteItems = noteItems.filter(item => item.id !== note.id);
+          notePersist();
+          noteRenderList();
+        });
+        row.append(open, check);
+        noteEl.list.append(row);
+      }
+    }
+
+    document.getElementById("note-add-button").addEventListener("click", () => {
+      const note = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+        title: "", content: "", deadline: "", completed: false, createdAt: Date.now()
+      };
+      noteItems.unshift(note);
+      notePersist();
+      noteShowEditor(note, true);
+    });
+
+    noteEl.title.addEventListener("input", noteSyncEditor);
+    noteEl.content.addEventListener("input", noteSyncEditor);
+    noteEl.deadline.addEventListener("change", noteSyncEditor);
+
+    document.getElementById("note-save-button").addEventListener("click", () => {
+      noteSyncEditor();
+      if (!noteEl.title.value.trim()) {
+        alert("Anh cần nhập tiêu đề trước khi hoàn tất ghi chú.");
+        noteEl.title.focus();
+        return;
+      }
+      noteShowMain();
+    });
+
+    document.getElementById("note-back-button").addEventListener("click", () => {
+      noteSyncEditor();
+      if (noteIsNew && !noteEl.title.value.trim()) {
+        noteItems = noteItems.filter(n => n.id !== noteActiveId);
+        notePersist();
+      }
+      noteShowMain();
+    });
+
+    document.getElementById("note-delete-button").addEventListener("click", () => {
+      const note = noteCurrentItem();
+      if (!note) return;
+      const name = note.title.trim() || "ghi chú chưa có tiêu đề";
+      if (!confirm('Bạn có chắc chắn muốn xóa "' + name + '" không?\nThao tác này không thể hoàn tác.')) return;
+      noteItems = noteItems.filter(n => n.id !== noteActiveId);
+      notePersist();
+      noteShowMain();
+    });
+
+    noteEl.priority.addEventListener("change", () => {
+      const value = Number(noteEl.priority.value);
+      notePriorityDays = Number.isFinite(value) ? Math.max(0, Math.min(365, Math.floor(value))) : 1;
+      noteEl.priority.value = notePriorityDays;
+      localStorage.setItem(NOTE_SETTINGS_KEY, String(notePriorityDays));
+      noteEl.mainStatus.textContent = "Đã lưu cài đặt.";
+      noteRenderList();
+    });
+
+    window.addEventListener("beforeunload", () => {
+      if (noteActiveId) noteSyncEditor();
+      notePersist();
+    });
+
+    if (!localStorage.getItem(NOTE_STORAGE_KEY) && noteItems.length) notePersist();
 
     // =========================================================================
     // 10. INITIALIZE
