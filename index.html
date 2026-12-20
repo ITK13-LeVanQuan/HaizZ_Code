@@ -209,6 +209,10 @@
           <span class="md:hidden">Auto</span>
         </label>
 
+        <button id="clear-code-btn" title="Xóa toàn bộ code trong tab hiện tại" class="px-2.5 py-1 rounded border border-slate-300 dark:border-ide-700 hover:bg-slate-100 dark:hover:bg-ide-800 text-slate-600 dark:text-slate-300 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Xóa code</span>
+        </button>
         <button id="run-btn" class="px-3.5 py-1 rounded bg-blue-600 hover:bg-blue-700 active:bg-blue-800 shadow-sm text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer">
           <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
           <span>Chạy</span>
@@ -563,7 +567,7 @@
     const APP_MODULES = [
       {
         id: 'code',
-        title: 'Chạy Code Trực Tiếp',
+        title: 'Compiler',
         subtitle: 'Soạn thảo và chạy thử HTML/CSS/JavaScript, biên dịch và chạy chương trình C++.',
         badge: 'HTML & C++',
         icon: 'code-2'
@@ -667,6 +671,7 @@
       autorunWrap: document.getElementById('autorun-wrap'),
       autorunToggle: document.getElementById('autorun-toggle'),
       runBtn: document.getElementById('run-btn'),
+      clearCodeBtn: document.getElementById('clear-code-btn'),
       openFilesBtn: document.getElementById('open-files-btn'),
       backToCodeBtn: document.getElementById('back-to-code-btn'),
       saveToFileBtn: document.getElementById('save-to-file-btn'),
@@ -1850,6 +1855,29 @@ ${js}
     });
 
     el.runBtn.addEventListener('click', executeCurrent);
+
+    el.clearCodeBtn.addEventListener('click', () => {
+      const targetName = state.lang === 'html'
+        ? ({ html: 'HTML', css: 'CSS', js: 'JavaScript' }[state.webSub])
+        : LANG_META[state.lang].filename;
+      if (!confirm(`Xóa toàn bộ code trong ${targetName}?`)) return;
+
+      if (cm) {
+        cm.setValue('');
+      } else {
+        el.codeEditor.value = '';
+        setCurrentCode('');
+      }
+
+      if (state.lang === 'html') {
+        runWebPreview();
+      } else {
+        el.terminalOutput.innerHTML = '';
+        el.terminalEmpty.classList.remove('hidden');
+        el.terminalOutput.classList.add('hidden');
+      }
+      showToast(`Đã xóa code ${targetName}`);
+    });
 
     el.copyBtn.addEventListener('click', async () => {
       const text = cm ? cm.getValue() : el.codeEditor.value;
