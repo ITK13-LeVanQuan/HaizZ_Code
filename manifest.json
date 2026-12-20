@@ -8,13 +8,13 @@
   "theme_color": "#ffffff",
   "icons": [
     {
-      "src": "./ITK13_spring.png",
+      "src": "./ITK13_winter.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./ITK13_spring.png",
+      "src": "./ITK13_winter.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
