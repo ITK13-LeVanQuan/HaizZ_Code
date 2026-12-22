@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="application-name" content="HaizZ Code">
+  <meta name="theme-color" content="#ffffff" id="app-theme-color">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title> HaizZ Code </title>
 
@@ -155,7 +156,7 @@
     html.dark #view-note { color: #e5e7eb; }
   </style>
 </head>
-<body class="bg-white text-slate-900 dark:bg-ide-950 dark:text-slate-100 font-sans flex flex-col h-screen overflow-hidden select-none">
+<body class="bg-sky-500/10 text-slate-900 dark:bg-ide-950 dark:text-slate-100 font-sans flex flex-col h-screen overflow-hidden select-none">
 
   <!-- =======================================================================
        VIEW 1: TRANG CHỦ (Nền trắng gọn gàng, điểm nhấn đỏ)
@@ -180,7 +181,7 @@
   <!-- =======================================================================
        VIEW 2: CODE IDE (Giao diện IDE thực tế, nền trắng, điểm nhấn đỏ)
        ======================================================================= -->
-  <section id="view-code" class="app-view hidden flex-1 flex flex-col min-h-0 overflow-hidden bg-white dark:bg-ide-950">
+  <section id="view-code" class="app-view hidden flex-1 flex flex-col min-h-0 overflow-hidden bg-sky-500/10 dark:bg-ide-950">
     <!-- Top IDE Header -->
     <header class="shrink-0 border-b border-slate-200 dark:border-ide-800 bg-white dark:bg-ide-900 px-3 flex flex-wrap items-center justify-between gap-2 z-20 min-h-[44px]">
       <div class="flex items-center gap-3 flex-wrap">
@@ -381,7 +382,7 @@
   <!-- =======================================================================
        VIEW 3: QUẢN LÝ FILE
        ======================================================================= -->
-  <section id="view-file" class="app-view hidden flex-1 flex flex-col min-h-0 overflow-hidden bg-white dark:bg-ide-950">
+  <section id="view-file" class="app-view hidden flex-1 flex flex-col min-h-0 overflow-hidden bg-sky-500/10 dark:bg-ide-950">
     <header class="shrink-0 px-4 sm:px-6 py-2.5 border-b border-slate-200 dark:border-ide-800 bg-white dark:bg-ide-900 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <button data-home-trigger class="flex items-center gap-2.5 hover:opacity-85 transition-opacity cursor-pointer" title="Về Trang chủ">
@@ -430,7 +431,7 @@
   <!-- =======================================================================
        VIEW 4: GRAPH EDITOR
        ======================================================================= -->
-  <section id="view-graph" class="app-view hidden flex-1 flex flex-col min-h-0 overflow-hidden bg-white dark:bg-ide-950">
+  <section id="view-graph" class="app-view hidden flex-1 flex flex-col min-h-0 overflow-hidden bg-sky-500/10 dark:bg-ide-950">
     <header class="shrink-0 px-4 sm:px-6 py-2.5 border-b border-slate-200 dark:border-ide-800 bg-white dark:bg-ide-900 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <button data-home-trigger class="flex items-center gap-2 pr-3 py-1.5 border-r border-slate-200 dark:border-ide-800 hover:opacity-85 transition-opacity cursor-pointer" title="Về Trang chủ HaizZ Code">
@@ -567,7 +568,7 @@
     const APP_MODULES = [
       {
         id: 'code',
-        title: 'Compiler',
+        title: 'Chạy Code',
         subtitle: 'Soạn thảo và chạy thử HTML/CSS/JavaScript, biên dịch và chạy chương trình C++.',
         badge: 'HTML & C++',
         icon: 'code-2'
@@ -646,6 +647,23 @@
         if (parsed.theme === 'dark') document.documentElement.classList.add('dark');
       }
     } catch (_) {}
+
+    // Đồng bộ màu thanh trạng thái/trình duyệt với chế độ Sáng/Tối hiện tại.
+    function syncAppThemeColor() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const color = isDark ? '#111318' : '#ffffff';
+      let themeMeta = document.querySelector('meta#app-theme-color');
+      if (!themeMeta) {
+        themeMeta = document.createElement('meta');
+        themeMeta.id = 'app-theme-color';
+        themeMeta.name = 'theme-color';
+        document.head.appendChild(themeMeta);
+      }
+      themeMeta.setAttribute('content', color);
+    }
+
+    // Áp dụng ngay cả khi giao diện được khôi phục từ localStorage.
+    syncAppThemeColor();
 
     function saveState() {
       try {
@@ -789,7 +807,11 @@
     // =========================================================================
     // 5. ROUTER & HOME RENDERER
     // =========================================================================
-    function navigateTo(viewId) {
+    function navigateTo(viewId, fromHistory = false) {
+      if (!fromHistory && state.currentView !== viewId) {
+        history.pushState({ haizzView: viewId }, '', location.href);
+      }
+
       state.currentView = viewId;
       el.views.forEach(v => {
         v.classList.toggle('hidden', v.id !== `view-${viewId}`);
@@ -812,6 +834,14 @@
         noteRenderList();
       }
     }
+
+    // Đồng bộ nút Back / Alt + mũi tên trái / vuốt Back của Android
+    // với các màn hình bên trong ứng dụng.
+    history.replaceState({ haizzView: 'home' }, '', location.href);
+    window.addEventListener('popstate', event => {
+      const targetView = event.state && event.state.haizzView;
+      navigateTo(targetView || 'home', true);
+    });
 
     function renderHomeModules() {
       el.homeModuleCount.textContent = `${APP_MODULES.length} chức năng`;
@@ -1932,6 +1962,7 @@ ${js}
 
     el.themeBtn.addEventListener('click', () => {
       document.documentElement.classList.toggle('dark');
+      syncAppThemeColor();
       if (cm) cm.refresh();
       saveState();
     });
