@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="application-name" content="HaizZ Code">
-  <meta name="theme-color" content="#ffffff" id="app-theme-color">
+  <meta name="theme-color" content="#D0EEFA" id="app-theme-color">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title> HaizZ Code </title>
 
@@ -154,12 +154,32 @@
       outline: 2px solid rgba(37,99,235,.55); outline-offset: 2px;
     }
     html.dark #view-note { color: #e5e7eb; }
+    /* Màu nền, viền và đường phân cách của thanh header */
+    header {
+      background-color: #D0EEFA !important;
+      border-color: #8BB8CC !important;
+    }
+
+    header [class*="border-r"],
+    header [class*="border-l"] {
+      border-color: #8BB8CC !important;
+    }
+
+    html.dark header {
+      background-color: #111318 !important;
+      border-color: #334155 !important;
+    }
+
+    html.dark header [class*="border-r"],
+    html.dark header [class*="border-l"] {
+      border-color: #334155 !important;
+    }
   </style>
 </head>
 <body class="bg-sky-500/10 text-slate-900 dark:bg-ide-950 dark:text-slate-100 font-sans flex flex-col h-screen overflow-hidden select-none">
 
   <!-- =======================================================================
-       VIEW 1: TRANG CHỦ (Nền trắng gọn gàng, điểm nhấn đỏ)
+       VIEW 1: TRANG CHỦ
        ======================================================================= -->
   <section id="view-home" class="app-view flex-1 flex flex-col overflow-auto custom-scroll bg-sky-500/10 dark:bg-ide-950 p-5 sm:p-8 lg:p-10">
     <div class="w-full max-w-5xl mx-auto flex items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-ide-800">
@@ -179,7 +199,7 @@
   </section>
 
   <!-- =======================================================================
-       VIEW 2: CODE IDE (Giao diện IDE thực tế, nền trắng, điểm nhấn đỏ)
+       VIEW 2: CODE IDE
        ======================================================================= -->
   <section id="view-code" class="app-view hidden flex-1 flex flex-col min-h-0 overflow-hidden bg-sky-500/10 dark:bg-ide-950">
     <!-- Top IDE Header -->
@@ -191,7 +211,7 @@
           <span class="font-bold text-sm tracking-tight text-slate-900 dark:text-white whitespace-nowrap">HaizZ <span class="text-blue-600">Code</span></span>
         </button>
 
-        <!-- Language Tabs (gạch chân đỏ tab đang chọn) -->
+        <!-- Language Tabs (gạch chân tab đang chọn) -->
         <div id="lang-tabs" class="flex items-center h-[44px] gap-1 overflow-x-auto max-w-full">
           <button data-lang="html" class="lang-btn h-full px-2.5 text-xs font-medium flex items-center gap-1.5 border-b-2 transition-colors whitespace-nowrap cursor-pointer">
             <span class="text-[10px] font-mono font-bold text-blue-600">&lt;/&gt;</span> HTML/CSS/JS
@@ -651,7 +671,7 @@
     // Đồng bộ màu thanh trạng thái/trình duyệt với chế độ Sáng/Tối hiện tại.
     function syncAppThemeColor() {
       const isDark = document.documentElement.classList.contains('dark');
-      const color = isDark ? '#111318' : '#ffffff';
+      const color = isDark ? '#111318' : '#D0EEFA';
       let themeMeta = document.querySelector('meta#app-theme-color');
       if (!themeMeta) {
         themeMeta = document.createElement('meta');
@@ -1239,7 +1259,6 @@
             state.buffers[state.lang].code = f.content;
           }
           saveState();
-          populateExamples();
           navigateTo('code');
           showToast('Đã mở ' + f.name);
         });
@@ -1406,7 +1425,7 @@
     });
 
     // =========================================================================
-    // 7. CODE EDITOR UI & HELPERS
+    // 8. CODE EDITOR UI & HELPERS
     // =========================================================================
     let toastTimer = null;
     function showToast(msg) {
@@ -1445,10 +1464,6 @@
         state.buffers[state.lang].code = val;
       }
       saveState();
-    }
-
-    function populateExamples() {
-      // Không còn code mẫu; trình soạn thảo luôn bắt đầu bằng file trống.
     }
 
     function renderCodeUI() {
@@ -1536,7 +1551,7 @@
     }
 
     // =========================================================================
-    // 8. EXECUTION ENGINES (In-Browser First + External Website Fallback)
+    // 9. EXECUTION ENGINES (In-Browser First + External Website Fallback)
     // =========================================================================
     function runWebPreview() {
       const { html, css, js } = state.buffers.html;
@@ -1823,12 +1838,11 @@ ${js}
     }
 
     // =========================================================================
-    // 9. CODE EVENT LISTENERS
+    // 10. CODE EVENT LISTENERS
     // =========================================================================
     el.langBtns.forEach(btn => {
       btn.addEventListener('click', () => {
         state.lang = btn.dataset.lang;
-        populateExamples();
         renderCodeUI();
         saveState();
         if (state.lang === 'html') runWebPreview();
@@ -2011,7 +2025,7 @@ ${js}
 
 
     // =========================================================================
-    // 9. GHI CHÚ MODULE (tích hợp từ note.html)
+    // 11. GHI CHÚ MODULE
     // =========================================================================
     const NOTE_STORAGE_KEY = "ghi-chu-app-v3";
     const NOTE_OLD_KEYS = ["ghi-chu-app-v2", "ghi-chu-app-v1"];
@@ -2252,12 +2266,8 @@ ${js}
     if (!localStorage.getItem(NOTE_STORAGE_KEY) && noteItems.length) notePersist();
 
     // =========================================================================
-    // 10. INITIALIZE
+    // 12. INITIALIZE
     // =========================================================================
-    const graphBrandLogo = document.getElementById('graph-brand-logo');
-    const existingBrandLogo = document.querySelector('#view-code header img');
-    if (graphBrandLogo && existingBrandLogo) graphBrandLogo.src = existingBrandLogo.src;
-    populateExamples();
     navigateTo('home');
     if (window.lucide) lucide.createIcons();
   </script>
