@@ -12,6 +12,14 @@
   <link rel="apple-touch-icon" href="ITK13_round_winter.png" />
   <link rel="manifest" href="manifest.json">
 
+  <!-- Khôi phục theme đã lưu trước khi trình duyệt vẽ Splash Screen lần đầu. -->
+  <script>
+    try {
+      const earlySavedState = JSON.parse(localStorage.getItem('haizz_code_v2') || '{}');
+      if (earlySavedState.theme === 'dark') document.documentElement.classList.add('dark');
+    } catch (_) {}
+  </script>
+
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css" />
@@ -51,6 +59,128 @@
     };
   </script>
   <style>
+    /* =====================================================================
+       HAIZZ SPLASH THEME TOKENS
+       Khi đổi bảng màu chính của website, cập nhật các biến --haizz-accent
+       và --haizz-accent-rgb tại đây. Splash screen tự dùng các biến này;
+       không cần sửa từng phần tử hoặc từng hiệu ứng.
+       ===================================================================== */
+    :root {
+      --haizz-accent: #2563eb;
+      --haizz-accent-rgb: 37, 99, 235;
+      --haizz-accent-bright: #60a5fa;
+      --haizz-splash-bg: #D0EEFA;
+      --haizz-splash-text: #172b3a;
+      --haizz-splash-muted: #557184;
+      --haizz-splash-track: rgba(37, 99, 235, .16);
+    }
+    html.dark {
+      --haizz-accent: #60a5fa;
+      --haizz-accent-rgb: 96, 165, 250;
+      --haizz-accent-bright: #bfdbfe;
+      --haizz-splash-bg: #111318;
+      --haizz-splash-text: #edf6ff;
+      --haizz-splash-muted: #91a8bb;
+      --haizz-splash-track: rgba(148, 163, 184, .20);
+    }
+
+    /* Splash screen: các điểm sáng bay quanh chữ, màu lấy từ theme hiện tại. */
+    #haizz-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      color: var(--haizz-splash-text);
+      background:
+        radial-gradient(ellipse at 50% 43%, rgba(var(--haizz-accent-rgb), .17), transparent 48%),
+        linear-gradient(145deg, color-mix(in srgb, var(--haizz-splash-bg) 88%, #ffffff 12%), var(--haizz-splash-bg) 55%, color-mix(in srgb, var(--haizz-splash-bg) 86%, #000000 14%));
+      opacity: 1;
+      visibility: visible;
+      transition: opacity .42s ease, visibility .42s ease;
+      overflow: hidden;
+      isolation: isolate;
+    }
+    html.dark #haizz-splash {
+      background:
+        radial-gradient(ellipse at 50% 43%, rgba(var(--haizz-accent-rgb), .18), transparent 48%),
+        linear-gradient(145deg, #202630, var(--haizz-splash-bg) 58%, #080a0e);
+    }
+    #haizz-splash.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-content {
+      width: min(100%, 340px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transform: translateY(-2vh);
+    }
+    .splash-brand-wrap {
+      position: relative;
+      width: min(72vw, 250px);
+      height: 112px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 22px;
+      isolation: isolate;
+    }
+    .splash-brand {
+      position: relative;
+      z-index: 2;
+      font-size: clamp(21px, 6vw, 27px);
+      line-height: 1;
+      font-weight: 700;
+      letter-spacing: -.8px;
+      white-space: nowrap;
+      color: var(--haizz-splash-text);
+      text-shadow: 0 1px 14px rgba(var(--haizz-accent-rgb), .18);
+    }
+    .splash-brand span {
+      color: var(--haizz-accent);
+      font-weight: 700;
+      text-shadow: 0 1px 12px rgba(var(--haizz-accent-rgb), .32);
+    }
+
+    @keyframes splash-particle-drift {
+      from { transform: rotate(var(--particle-angle, 0deg)); }
+      to { transform: rotate(calc(var(--particle-angle, 0deg) + 360deg)); }
+    }
+    .splash-particle:nth-child(odd)::before { filter: brightness(1.15); }
+    .splash-particle:nth-child(even)::before { filter: brightness(1.35); }
+    .splash-progress-wrap { width: 100%; margin-top: 46px; text-align: left; }
+    .splash-progress-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 11px; }
+    #splash-status { color: var(--haizz-splash-muted); font-size: 11px; font-weight: 550; }
+    #splash-percent { color: var(--haizz-accent); font-size: 13px; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .splash-progress-track { height: 6px; overflow: hidden; border-radius: 99px; background: var(--haizz-splash-track); box-shadow: inset 0 1px 2px rgba(0,0,0,.08); }
+    #splash-progress { width: 0%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--haizz-accent), var(--haizz-accent-bright), #ffffff); box-shadow: 0 0 12px rgba(var(--haizz-accent-rgb), .42); transition: width .22s ease; }
+    @media (prefers-reduced-motion: reduce) {
+      .splash-particle { animation: none; }
+      #haizz-splash, #splash-progress { transition-duration: .01ms; }
+    }
+
+    /* Pull-to-refresh cho điện thoại: chỉ kích hoạt khi vùng cuộn đang ở đầu. */
+    #mobile-refresh-hint {
+      position: fixed;
+      z-index: 100001;
+      top: max(8px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translate(-50%, -150%);
+      opacity: 0;
+      pointer-events: none;
+      padding: 9px 15px;
+      border: 1px solid rgba(var(--haizz-accent-rgb), .28);
+      border-radius: 999px;
+      color: var(--haizz-splash-text);
+      background: var(--haizz-splash-bg);
+      box-shadow: 0 5px 22px rgba(0,0,0,.16);
+      font: 600 12px/1.2 system-ui, sans-serif;
+      transition: transform .16s ease, opacity .16s ease;
+      white-space: nowrap;
+    }
+    #mobile-refresh-hint.is-visible { opacity: 1; transform: translate(-50%, 0); }
+    #mobile-refresh-hint.is-ready { border-color: var(--haizz-accent); }
     * { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; padding: 0; }
 
@@ -177,6 +307,28 @@
   </style>
 </head>
 <body class="bg-sky-500/10 text-slate-900 dark:bg-ide-950 dark:text-slate-100 font-sans flex flex-col h-screen overflow-hidden select-none">
+
+  <!-- MÀN HÌNH KHỞI ĐỘNG HaizZ Code: chữ trung tâm + các chấm sáng bay vòng quanh. -->
+  <div id="haizz-splash" role="status" aria-live="polite" aria-label="Đang mở HaizZ Code">
+    <div class="splash-content">
+      <div class="splash-brand-wrap" aria-label="HaizZ Code">
+        <i class="splash-particle"></i><i class="splash-particle"></i>
+        <i class="splash-particle"></i><i class="splash-particle"></i>
+        <i class="splash-particle"></i><i class="splash-particle"></i>
+        <i class="splash-particle"></i><i class="splash-particle"></i>
+        <div class="splash-brand">HaizZ <span>Code</span></div>
+      </div>
+      <div class="splash-progress-wrap">
+        <div class="splash-progress-meta">
+          <span id="splash-status">Đang khởi tạo ứng dụng...</span>
+          <span id="splash-percent">0%</span>
+        </div>
+        <div class="splash-progress-track"><div id="splash-progress"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="mobile-refresh-hint" aria-hidden="true">↓ Kéo xuống để làm mới</div>
 
   <!-- =======================================================================
        VIEW 1: TRANG CHỦ
@@ -669,6 +821,8 @@
     } catch (_) {}
 
     // Đồng bộ màu thanh trạng thái/trình duyệt với chế độ Sáng/Tối hiện tại.
+    // Splash đọc các biến --haizz-* ở đầu CSS; khi thêm theme màu mới,
+    // chỉ cần cập nhật bộ biến tập trung tại mục HAIZZ SPLASH THEME TOKENS.
     function syncAppThemeColor() {
       const isDark = document.documentElement.classList.contains('dark');
       const color = isDark ? '#111318' : '#D0EEFA';
@@ -2266,10 +2420,147 @@ ${js}
     if (!localStorage.getItem(NOTE_STORAGE_KEY) && noteItems.length) notePersist();
 
     // =========================================================================
+    // MOBILE PULL-TO-REFRESH
+    // Vuốt xuống ở đầu vùng cuộn để tải lại ứng dụng; không can thiệp editor.
+    // =========================================================================
+    (function enableMobilePullToRefresh() {
+      const hint = document.getElementById('mobile-refresh-hint');
+      if (!hint || !('ontouchstart' in window)) return;
+      let startY = 0;
+      let pulling = false;
+      let distance = 0;
+      const threshold = 82;
+      const ignored = 'input, textarea, select, button, a, [contenteditable="true"], .CodeMirror, .cm-editor';
+
+      function getScrollContainer(target) {
+        let node = target instanceof Element ? target : target.parentElement;
+        while (node && node !== document.body && node !== document.documentElement) {
+          if (node.matches(ignored)) return null;
+          const style = getComputedStyle(node);
+          const canScroll = /(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 2;
+          if (canScroll) return node.scrollTop <= 1 ? node : null;
+          node = node.parentElement;
+        }
+        return window.scrollY <= 1 ? document.body : null;
+      }
+
+      document.addEventListener('touchstart', event => {
+        if (event.touches.length !== 1 || event.target.closest?.(ignored)) {
+          pulling = false;
+          return;
+        }
+        const touch = event.touches[0];
+        if (!getScrollContainer(event.target)) {
+          pulling = false;
+          return;
+        }
+        startY = touch.clientY;
+        distance = 0;
+        pulling = true;
+      }, { passive: true });
+
+      document.addEventListener('touchmove', event => {
+        if (!pulling || event.touches.length !== 1) return;
+        const delta = event.touches[0].clientY - startY;
+        if (delta <= 0) {
+          distance = 0;
+          hint.classList.remove('is-visible', 'is-ready');
+          return;
+        }
+        distance = Math.min(delta, 120);
+        if (delta > 8) event.preventDefault();
+        hint.textContent = distance >= threshold ? '↑ Thả để làm mới' : '↓ Kéo xuống để làm mới';
+        hint.classList.toggle('is-visible', distance > 12);
+        hint.classList.toggle('is-ready', distance >= threshold);
+      }, { passive: false });
+
+      function finishPull() {
+        if (!pulling) return;
+        pulling = false;
+        const shouldRefresh = distance >= threshold;
+        distance = 0;
+        hint.classList.remove('is-visible', 'is-ready');
+        if (shouldRefresh) {
+          hint.textContent = 'Đang làm mới ứng dụng...';
+          hint.classList.add('is-visible');
+          window.setTimeout(() => window.location.reload(), 120);
+        }
+      }
+      document.addEventListener('touchend', finishPull, { passive: true });
+      document.addEventListener('touchcancel', finishPull, { passive: true });
+    })();
+
+    // =========================================================================
     // 12. INITIALIZE
     // =========================================================================
+    // Tiến trình mô phỏng: chỉ mang tính trực quan, không phải % dung lượng tải.
+    (function initHaizzSplash() {
+      const splash = document.getElementById('haizz-splash');
+      const bar = document.getElementById('splash-progress');
+      const percent = document.getElementById('splash-percent');
+      const status = document.getElementById('splash-status');
+      if (!splash || !bar || !percent || !status) return;
+
+      // Mỗi lần mở app, phân bố lại vị trí và quỹ đạo của các chấm sáng.
+      // Chỉ tạo hạt bằng CSS; không dùng ảnh/SVG hay các vòng tròn vẽ sẵn.
+      const particles = splash.querySelectorAll('.splash-particle');
+      particles.forEach((particle) => {
+        const random = Math.random;
+        particle.style.setProperty('--particle-angle', `${Math.round(random() * 360)}deg`);
+        particle.style.setProperty('--particle-radius', `${42 + Math.round(random() * 36)}px`);
+        particle.style.setProperty('--particle-speed', `${5 + (random() * 5).toFixed(2)}s`);
+        particle.style.setProperty('--particle-delay', `${-(random() * 8).toFixed(2)}s`);
+        particle.style.setProperty('--particle-size', `${2 + Math.round(random() * 4)}px`);
+        particle.style.setProperty('--particle-opacity', `${(0.55 + random() * 0.45).toFixed(2)}`);
+      });
+
+      const startedAt = performance.now();
+      let value = 0;
+      let finished = false;
+      const stages = [
+        { at: 0, text: 'Đang khởi tạo ứng dụng...' },
+        { at: 25, text: 'Đang chuẩn bị tài nguyên...' },
+        { at: 52, text: 'Đang khởi tạo chức năng...' },
+        { at: 78, text: 'Đang hoàn thiện giao diện...' },
+        { at: 96, text: 'Sắp hoàn tất...' }
+      ];
+
+      function paint(next) {
+        value = Math.max(value, Math.min(100, Math.round(next)));
+        bar.style.width = value + '%';
+        percent.textContent = value + '%';
+        const stage = [...stages].reverse().find(item => value >= item.at);
+        if (stage) status.textContent = stage.text;
+      }
+
+      const timer = window.setInterval(() => {
+        if (finished) return;
+        // Tăng nhanh lúc đầu, chậm dần gần 96% để tạo cảm giác tải tự nhiên.
+        const step = value < 55 ? 6 : value < 82 ? 4 : 2;
+        paint(Math.min(96, value + step));
+      }, 115);
+
+      window.finishHaizzSplash = function () {
+        if (finished) return;
+        finished = true;
+        window.clearInterval(timer);
+        const remaining = Math.max(0, 1250 - (performance.now() - startedAt));
+        window.setTimeout(() => {
+          paint(100);
+          status.textContent = 'Hoàn tất!';
+          window.setTimeout(() => splash.classList.add('is-hidden'), 300);
+        }, remaining);
+      };
+
+      // Dự phòng nếu một tài nguyên bên ngoài bị treo: không che app vô hạn.
+      window.setTimeout(() => {
+        if (!finished) window.finishHaizzSplash();
+      }, 12000);
+    })();
+
     navigateTo('home');
     if (window.lucide) lucide.createIcons();
+    if (window.finishHaizzSplash) window.setTimeout(window.finishHaizzSplash, 3000);
   </script>
 </body>
 </html>
